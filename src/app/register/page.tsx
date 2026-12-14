@@ -17,6 +17,12 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError("Password must be at least 8 characters and include uppercase, lowercase, and a number.");
+      return;
+    }
+
     setLoading(true);
     try {
       await apiFetch("/auth/register", {

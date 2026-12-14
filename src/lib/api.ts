@@ -44,10 +44,18 @@ export async function apiFetch<T>(
   }));
 
   if (!res.ok || !json.success) {
-    const errMsg = json?.error?.message || json?.message || `HTTP ${res.status}`;
-    const err = new Error(errMsg) as Error & { code?: string; status?: number };
+    const details = json?.error?.details as Record<string, string[] | undefined> | undefined;
+    const firstDetail = details
+      ? Object.values(details)
+          .flat()
+          .filter(Boolean)
+          .join(" ")
+      : "";
+    const errMsg = firstDetail || json?.error?.message || json?.message || `HTTP ${res.status}`;
+    const err = new Error(errMsg) as Error & { code?: string; status?: number; details?: unknown };
     err.code = json?.error?.code;
     err.status = res.status;
+    err.details = details;
     throw err;
   }
 
