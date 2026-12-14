@@ -103,17 +103,16 @@ export const siteConfig = {
     ]
   },
   ads: {
-    enabled: false, // Default false until VITE_ADSENSE_CLIENT_ID is provided
-    client: import.meta.env.VITE_ADSENSE_CLIENT_ID || "",
+    enabled: false, // Default false until NEXT_PUBLIC_ADSENSE_CLIENT_ID is provided
+    client: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
     slots: {
-      header: import.meta.env.VITE_ADSENSE_HEADER_SLOT || "0000000001",
-      inArticle: import.meta.env.VITE_ADSENSE_ARTICLE_SLOT || "0000000002",
-      sidebar: import.meta.env.VITE_ADSENSE_SIDEBAR_SLOT || "0000000003",
-      footer: import.meta.env.VITE_ADSENSE_FOOTER_SLOT || "0000000004",
+      header: process.env.NEXT_PUBLIC_ADSENSE_HEADER_SLOT || "0000000001",
+      inArticle: process.env.NEXT_PUBLIC_ADSENSE_ARTICLE_SLOT || "0000000002",
+      sidebar: process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT || "0000000003",
+      footer: process.env.NEXT_PUBLIC_ADSENSE_FOOTER_SLOT || "0000000004",
     }
   },
-  contactFormEndpoint: "https://formspree.io/f/mnnzblkd",
   analytics: {
-    gaId: import.meta.env.VITE_GA_MEASUREMENT_ID || ""
+    gaId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ""
   }
 };

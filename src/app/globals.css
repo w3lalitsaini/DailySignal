@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-reading: var(--font-lora), "Lora", Georgia, Cambria, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+@layer base {
+  :root {
+    --bg-primary: #fafaf9;
+    --bg-secondary: #f4f4f5;
+    --bg-card: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    --border-subtle: #e5e7eb;
+    --accent: #c2410c;
+    --accent-light: #fff7ed;
+  }
+
+  html.dark {
+    --bg-primary: #0c0a09;
+    --bg-secondary: #1c1917;
+    --bg-card: #141210;
+    --text-primary: #f5f5f4;
+    --text-secondary: #d6d3d1;
+    --text-muted: #a8a29e;
+    --border-subtle: #292524;
+    --accent: #ea580c;
+    --accent-light: #291810;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-serif-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.018em;
+  }
+}
+
+.font-serif {
+  font-family: var(--font-newsreader), "Newsreader", Georgia, Cambria, serif;
+}
+
+.font-reading {
+  font-family: var(--font-lora), "Lora", Georgia, Cambria, serif;
+}
+
+.font-sans {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains), "JetBrains Mono", monospace;
+}
+
+::selection {
+  background: rgba(194, 65, 12, 0.18);
+  color: #111827;
+}
+
+.article-prose {
+  font-family: var(--font-lora), "Lora", Georgia, Cambria, serif;
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 640px) {
+  .article-prose {
+    font-size: 1.1875rem;
+    line-height: 1.88;
+  }
+}
+
+.article-prose p {
+  margin-bottom: 1.5rem;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toc-link.active {
+  font-weight: 600;
+  color: #c2410c;
+  border-left-color: #c2410c;
+}
