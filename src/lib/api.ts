@@ -7,8 +7,18 @@ import type { AnnouncementItem, ArticleItem, AuthorSummary, CategoryItem, SiteSe
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://dailysignal.dev";
+function resolveSiteUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  if (!raw) return "https://dailysignal.dev";
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withProtocol).origin;
+  } catch {
+    return "https://dailysignal.dev";
+  }
+}
+
+export const SITE_URL = resolveSiteUrl();
 
 function getCsrfTokenFromCookie(): string {
   if (typeof document === "undefined") return "";
