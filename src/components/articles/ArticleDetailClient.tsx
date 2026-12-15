@@ -417,6 +417,7 @@ export function ArticleDetailClient({
         )}
 
         <div className="my-12">
+          <AdSlot placement="sidebar" />
           <NewsletterForm variant="card" />
         </div>
 

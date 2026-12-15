@@ -178,6 +178,8 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        <AdSlot placement="footer" />
       </div>
     </>
   );
