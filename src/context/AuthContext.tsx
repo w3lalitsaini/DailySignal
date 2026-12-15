@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getAccessToken, setAccessToken } from "@/lib/api";
 import type { UserProfile } from "@/types/editorial";
 
 interface AuthContextValue {
@@ -23,9 +23,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshUser = useCallback(async () => {
     try {
       await apiFetch("/auth/csrf").catch(() => null);
-      const res = await apiFetch<{ user: UserProfile }>("/auth/me");
-      setUser(res.data.user);
+      if (!getAccessToken()) {
+        // Attempt cookie-based session if present, otherwise skip noisy 401 on public visitors
+        const res = await apiFetch<{ user: UserProfile }>("/auth/me");
+        setUser(res.data.user);
+      } else {
+        const res = await apiFetch<{ user: UserProfile }>("/auth/me");
+        setUser(res.data.user);
+      }
     } catch {
+      setAccessToken(null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -40,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await apiFetch("/auth/logout", { method: "POST" });
     } finally {
+      setAccessToken(null);
       setUser(null);
     }
   };

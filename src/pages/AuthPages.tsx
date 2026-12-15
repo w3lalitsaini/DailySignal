@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, KeyRound, LogIn, RefreshCw, UserPlus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setAccessToken } from "@/lib/api";
 import { updateSEO } from "@/lib/seo";
 import type { UserProfile } from "@/types/editorial";
 
@@ -25,10 +25,11 @@ export function LoginPage() {
     setLoading(true);
     try {
       await apiFetch("/auth/csrf").catch(() => null);
-      const res = await apiFetch<{ user: UserProfile }>("/auth/login", {
+      const res = await apiFetch<{ user: UserProfile; accessToken?: string }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password })
       });
+      if (res.data.accessToken) setAccessToken(res.data.accessToken);
       setUser(res.data.user);
       if (["super_admin", "admin", "editor", "author"].includes(res.data.user.role)) {
         navigate("/admin");
@@ -278,10 +279,11 @@ export function VerifyEmailPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch<{ user: UserProfile }>("/auth/verify-email", {
+      const res = await apiFetch<{ user: UserProfile; accessToken?: string }>("/auth/verify-email", {
         method: "POST",
         body: JSON.stringify({ email, otp })
       });
+      if (res.data.accessToken) setAccessToken(res.data.accessToken);
       setUser(res.data.user);
       navigate("/account");
     } catch (err) {

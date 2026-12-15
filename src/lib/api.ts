@@ -26,6 +26,32 @@ function getCsrfTokenFromCookie(): string {
   return match ? decodeURIComponent(match[1]) : "";
 }
 
+const TOKEN_STORAGE_KEY = "ds_access_token";
+let inMemoryAccessToken: string | null = null;
+
+export function getAccessToken(): string | null {
+  if (inMemoryAccessToken) return inMemoryAccessToken;
+  if (typeof window !== "undefined") {
+    const stored = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    if (stored) {
+      inMemoryAccessToken = stored;
+      return stored;
+    }
+  }
+  return null;
+}
+
+export function setAccessToken(token: string | null): void {
+  inMemoryAccessToken = token;
+  if (typeof window !== "undefined") {
+    if (token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  }
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
@@ -34,6 +60,7 @@ export async function apiFetch<T>(
   const method = (rest.method || "GET").toUpperCase();
   const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
   const csrfToken = isMutation ? getCsrfTokenFromCookie() : "";
+  const accessToken = getAccessToken();
   const isFormData = typeof FormData !== "undefined" && rest.body instanceof FormData;
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
@@ -41,6 +68,7 @@ export async function apiFetch<T>(
     credentials: "include",
     headers: {
       ...(!isFormData ? { "Content-Type": "application/json" } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       ...headers
     }
