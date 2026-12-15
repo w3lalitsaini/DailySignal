@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(res.data.user);
       }
     } catch {
-      setAccessToken(null);
+      setAccessToken(null, null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -47,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await apiFetch("/auth/logout", { method: "POST" });
     } finally {
-      setAccessToken(null);
+      setAccessToken(null, null);
       setUser(null);
     }
   };

@@ -27,7 +27,10 @@ function getCsrfTokenFromCookie(): string {
 }
 
 const TOKEN_STORAGE_KEY = "ds_access_token";
+const REFRESH_STORAGE_KEY = "ds_refresh_token";
 let inMemoryAccessToken: string | null = null;
+let inMemoryRefreshToken: string | null = null;
+let refreshPromise: Promise<string | null> | null = null;
 
 export function getAccessToken(): string | null {
   if (inMemoryAccessToken) return inMemoryAccessToken;
@@ -41,22 +44,78 @@ export function getAccessToken(): string | null {
   return null;
 }
 
-export function setAccessToken(token: string | null): void {
+export function getRefreshToken(): string | null {
+  if (inMemoryRefreshToken) return inMemoryRefreshToken;
+  if (typeof window !== "undefined") {
+    const stored = sessionStorage.getItem(REFRESH_STORAGE_KEY);
+    if (stored) {
+      inMemoryRefreshToken = stored;
+      return stored;
+    }
+  }
+  return null;
+}
+
+export function setAccessToken(token: string | null, refreshToken?: string | null): void {
   inMemoryAccessToken = token;
+  if (refreshToken !== undefined) inMemoryRefreshToken = refreshToken;
   if (typeof window !== "undefined") {
     if (token) {
       sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
     } else {
       sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     }
+    if (refreshToken !== undefined) {
+      if (refreshToken) {
+        sessionStorage.setItem(REFRESH_STORAGE_KEY, refreshToken);
+      } else {
+        sessionStorage.removeItem(REFRESH_STORAGE_KEY);
+      }
+    }
   }
+}
+
+async function tryRefreshAccessToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const rt = getRefreshToken();
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(getCsrfTokenFromCookie() ? { "X-CSRF-Token": getCsrfTokenFromCookie() } : {})
+        },
+        body: JSON.stringify(rt ? { refreshToken: rt } : {})
+      });
+      if (!res.ok) {
+        setAccessToken(null, null);
+        return null;
+      }
+      const json = (await res.json()) as {
+        success?: boolean;
+        data?: { accessToken?: string; refreshToken?: string };
+      };
+      if (json.success && json.data?.accessToken) {
+        setAccessToken(json.data.accessToken, json.data.refreshToken);
+        return json.data.accessToken;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
 }
 
 export async function apiFetch<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit & { _retried?: boolean } = {}
 ): Promise<{ success: boolean; data: T; message?: string; meta?: { page: number; limit: number; total: number; totalPages: number } }> {
-  const { headers, ...rest } = options;
+  const { headers, _retried, ...rest } = options;
   const method = (rest.method || "GET").toUpperCase();
   const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
   const csrfToken = isMutation ? getCsrfTokenFromCookie() : "";
@@ -73,6 +132,13 @@ export async function apiFetch<T>(
       ...headers
     }
   });
+
+  if (res.status === 401 && !_retried && !path.startsWith("/auth/")) {
+    const newToken = await tryRefreshAccessToken();
+    if (newToken) {
+      return apiFetch<T>(path, { ...options, _retried: true });
+    }
+  }
 
   const json = await res.json().catch(() => ({
     success: false,

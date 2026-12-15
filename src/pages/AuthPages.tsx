@@ -25,11 +25,11 @@ export function LoginPage() {
     setLoading(true);
     try {
       await apiFetch("/auth/csrf").catch(() => null);
-      const res = await apiFetch<{ user: UserProfile; accessToken?: string }>("/auth/login", {
+      const res = await apiFetch<{ user: UserProfile; accessToken?: string; refreshToken?: string }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password })
       });
-      if (res.data.accessToken) setAccessToken(res.data.accessToken);
+      if (res.data.accessToken) setAccessToken(res.data.accessToken, res.data.refreshToken);
       setUser(res.data.user);
       if (["super_admin", "admin", "editor", "author"].includes(res.data.user.role)) {
         navigate("/admin");
@@ -279,11 +279,11 @@ export function VerifyEmailPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch<{ user: UserProfile; accessToken?: string }>("/auth/verify-email", {
+      const res = await apiFetch<{ user: UserProfile; accessToken?: string; refreshToken?: string }>("/auth/verify-email", {
         method: "POST",
         body: JSON.stringify({ email, otp })
       });
-      if (res.data.accessToken) setAccessToken(res.data.accessToken);
+      if (res.data.accessToken) setAccessToken(res.data.accessToken, res.data.refreshToken);
       setUser(res.data.user);
       navigate("/account");
     } catch (err) {
