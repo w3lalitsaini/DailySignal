@@ -102,7 +102,7 @@ export interface AnnouncementItem {
 
 export interface CustomAdItem {
   id: string;
-  placement: "header" | "inArticle" | "sidebar" | "footer";
+  placement: "header" | "inArticle" | "sidebar" | "footer" | "popup";
   size?: "compact" | "standard" | "banner";
   label: string;
   title: string;
@@ -111,6 +111,8 @@ export interface CustomAdItem {
   href: string;
   imageUrl?: string;
   backgroundImageUrl?: string;
+  videoUrl?: string;
+  closeDelaySeconds?: number;
   isActive: boolean;
 }
 

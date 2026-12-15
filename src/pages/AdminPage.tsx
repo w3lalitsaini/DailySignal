@@ -15,6 +15,7 @@ import {
   LogOut,
   Mail,
   Megaphone,
+  Menu,
   MessageSquare,
   Moon,
   Plus,
@@ -24,7 +25,8 @@ import {
   Sun,
   Tag as TagIcon,
   Upload,
-  Users
+  Users,
+  X
 } from "lucide-react";
 import { AnalyticsCharts, type AdminAnalyticsData } from "@/components/admin/AnalyticsCharts";
 import { RichArticleEditor } from "@/components/admin/RichArticleEditor";
@@ -111,12 +113,15 @@ export default function AdminPage() {
     href: "",
     imageUrl: "",
     backgroundImageUrl: "",
+    videoUrl: "",
+    closeDelaySeconds: 5,
     isActive: true
   });
   const [editingAdId, setEditingAdId] = useState<string | null>(null);
-  const [uploadingAdField, setUploadingAdField] = useState<"imageUrl" | "backgroundImageUrl" | null>(null);
+  const [uploadingAdField, setUploadingAdField] = useState<"imageUrl" | "backgroundImageUrl" | "videoUrl" | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Editor state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -233,11 +238,13 @@ export default function AdminPage() {
       href: "",
       imageUrl: "",
       backgroundImageUrl: "",
+      videoUrl: "",
+      closeDelaySeconds: 5,
       isActive: true
     });
   };
 
-  const handleAdImageUpload = async (field: "imageUrl" | "backgroundImageUrl", file: File) => {
+  const handleAdImageUpload = async (field: "imageUrl" | "backgroundImageUrl" | "videoUrl", file: File) => {
     setUploadingAdField(field);
     const fd = new FormData();
     fd.append("file", file);
@@ -248,9 +255,9 @@ export default function AdminPage() {
         body: fd
       });
       setNewAd((prev) => ({ ...prev, [field]: res.data.asset.secureUrl }));
-      setToast("Image uploaded from your computer!");
+      setToast(field === "videoUrl" ? "Video uploaded from your computer!" : "Image uploaded from your computer!");
     } catch (err) {
-      setToast(err instanceof Error ? err.message : "Image upload failed.");
+      setToast(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setUploadingAdField(null);
     }
@@ -405,22 +412,22 @@ export default function AdminPage() {
 
       {/* Top Bar */}
       <header className="sticky top-0 z-40 h-14 border-b border-[#e7e5e0] dark:border-[#262c36] bg-white/95 dark:bg-[#131820]/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <Link to="/" className="inline-flex items-center gap-2">
             <span className="w-7 h-7 rounded-lg bg-teal-700 text-white flex items-center justify-center font-serif font-bold text-sm">
               D
             </span>
             <span className="font-serif text-lg font-bold">DailySignal</span>
           </Link>
-          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 font-semibold">
+          <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 font-semibold">
             Studio CMS
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-medium hover:bg-[#f3f1eb] dark:hover:bg-[#161b22]"
+            className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-medium hover:bg-[#f3f1eb] dark:hover:bg-[#161b22]"
           >
             <span>Live Site</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -437,17 +444,103 @@ export default function AdminPage() {
               await logout();
               navigate("/login");
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141413] dark:bg-[#161b22] text-white text-xs font-semibold cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141413] dark:bg-[#161b22] text-white text-xs font-semibold cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <span>Sign Out</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            aria-label={mobileNavOpen ? "Close CMS menu" : "Open CMS menu"}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-semibold cursor-pointer"
+          >
+            {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <span>Menu</span>
           </button>
         </div>
       </header>
 
+      {/* Mobile Slide-Over CMS Drawer */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-black/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setMobileNavOpen(false)}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            className="w-72 max-w-[85vw] h-full bg-white dark:bg-[#131820] border-l border-[#e7e5e0] dark:border-[#262c36] p-4 overflow-y-auto shadow-2xl flex flex-col justify-between"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#e7e5e0] dark:border-[#262c36]">
+                <div>
+                  <div className="text-xs font-semibold truncate">{user?.name}</div>
+                  <div className="text-[10px] font-mono uppercase text-teal-700 dark:text-teal-400">{user?.role}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close CMS menu"
+                  className="p-1.5 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setTab(item.id);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    tab === item.id
+                      ? "bg-teal-700 text-white shadow-xs"
+                      : "text-[#374151] dark:text-[#c9d1d9] hover:bg-[#f3f1eb] dark:hover:bg-[#161b22]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                        tab === item.id ? "bg-white/20 text-white" : "bg-[#f3f1eb] dark:bg-[#161b22]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="pt-4 mt-4 border-t border-[#e7e5e0] dark:border-[#262c36] flex flex-col gap-2">
+              <Link
+                to="/"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-semibold"
+              >
+                <span>Live Site</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                onClick={async () => {
+                  await logout();
+                  navigate("/login");
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#141413] dark:bg-[#161b22] text-white text-xs font-semibold cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
-        {/* Scrollable Sidebar */}
-        <aside className="lg:w-64 shrink-0">
+        {/* Desktop Scrollable Sidebar */}
+        <aside className="hidden lg:block lg:w-64 shrink-0">
           <div className="rounded-2xl border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] p-3 space-y-1 lg:sticky lg:top-18 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto">
             <div className="px-3 py-2 border-b border-[#e7e5e0] dark:border-[#262c36] mb-2">
               <div className="text-xs font-semibold truncate">{user?.name}</div>
@@ -795,6 +888,7 @@ export default function AdminPage() {
                         <option value="inArticle">In-Article</option>
                         <option value="sidebar">Sidebar</option>
                         <option value="footer">Footer</option>
+                        <option value="popup">Popup / Video Overlay</option>
                       </select>
                     </div>
                     <div>
@@ -911,6 +1005,45 @@ export default function AdminPage() {
                       </div>
                     </div>
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold mb-1">Video Ad URL (optional, for Popup / Video Ads)</label>
+                      <div className="flex gap-2">
+                        <input
+                          value={newAd.videoUrl || ""}
+                          onChange={(e) => setNewAd({ ...newAd, videoUrl: e.target.value })}
+                          placeholder="https://... (.mp4/.webm) or upload video"
+                          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                        />
+                        <label className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] hover:border-teal-600 cursor-pointer shrink-0 font-semibold ${uploadingAdField === "videoUrl" ? "opacity-60 pointer-events-none" : ""}`}>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{uploadingAdField === "videoUrl" ? "Uploading..." : "Upload Video"}</span>
+                          <input
+                            type="file"
+                            accept="video/mp4,video/webm,video/quicktime"
+                            disabled={uploadingAdField === "videoUrl"}
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) void handleAdImageUpload("videoUrl", file);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Close Button Lock Timer (seconds, Popup Ads)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={60}
+                        value={newAd.closeDelaySeconds ?? 5}
+                        onChange={(e) => setNewAd({ ...newAd, closeDelaySeconds: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })}
+                        className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                      />
+                    </div>
+                  </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="submit"
@@ -965,6 +1098,8 @@ export default function AdminPage() {
                                 href: ad.href,
                                 imageUrl: ad.imageUrl || "",
                                 backgroundImageUrl: ad.backgroundImageUrl || "",
+                                videoUrl: ad.videoUrl || "",
+                                closeDelaySeconds: ad.closeDelaySeconds ?? 5,
                                 isActive: ad.isActive
                               });
                             }}

@@ -5,6 +5,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { Navbar } from "@/components/layout/Navbar";
+import { PopupVideoAd } from "@/components/ads/PopupVideoAd";
 import { ReaderControlsModal } from "@/components/reader/ReaderControlsModal";
 import { ToastContainer } from "@/components/ui/Toast";
 import { AuthProvider } from "@/context/AuthContext";
@@ -76,6 +77,7 @@ function PublicLayout() {
       <Footer />
       <MobileBottomNav />
       <CookieBanner />
+      <PopupVideoAd />
     </div>
   );
 }
