@@ -6,6 +6,7 @@ import {
   Code2,
   Eye,
   Image as ImageIcon,
+  ImagePlus,
   List,
   Plus,
   Quote,
@@ -125,6 +126,22 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
       copy.splice(target, 0, item!);
       return copy;
     });
+  };
+
+  const handleHeroImageUpload = async (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("folder", "articles");
+    try {
+      const res = await apiFetch<{ asset: { secureUrl: string } }>("/admin/media/upload", {
+        method: "POST",
+        body: fd
+      });
+      props.setHeroImage(res.data.asset.secureUrl);
+      props.notify("Hero image uploaded from your computer.");
+    } catch (err) {
+      props.notify(err instanceof Error ? err.message : "Hero image upload failed.");
+    }
   };
 
   const handleInlineImageUpload = async (idx: number, file: File) => {
@@ -290,7 +307,23 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
             </div>
             <div>
               <label className="block font-semibold mb-1">Hero Image URL *</label>
-              <input value={props.heroImage} onChange={(e) => props.setHeroImage(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]" />
+              <div className="flex gap-2">
+                <input value={props.heroImage} onChange={(e) => props.setHeroImage(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]" />
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] hover:border-teal-600 cursor-pointer shrink-0 font-semibold">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleHeroImageUpload(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
             </div>
             <div>
               <label className="block font-semibold mb-1">Tags (comma-separated)</label>

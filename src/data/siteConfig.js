@@ -5,7 +5,7 @@ export const siteConfig = {
   url: "https://dailysignal.dev",
   author: "DailySignal Editorial Board",
   locale: "en-US",
-  defaultImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80",
+  defaultImage: "/og-home.png",
   defaultKeywords: [
     "technology magazine",
     "engineering analysis",

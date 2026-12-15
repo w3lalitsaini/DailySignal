@@ -29,7 +29,7 @@ export default function HomePage() {
           title: "DailySignal — Independent Engineering, AI & Digital Culture Magazine",
           description:
             "In-depth engineering analysis, investigative cybersecurity reporting, AI systems architecture, and digital culture dispatches.",
-          image: data.featured?.heroImage,
+          image: `${SITE_URL}/og-home.png`,
           ogType: "website",
           schema: {
             "@context": "https://schema.org",
@@ -155,6 +155,8 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        <AdSlot placement="sidebar" />
 
         <section aria-label="Latest Dispatches">
           <div className="flex items-center justify-between pb-3 mb-5 border-b border-[#e7e5e0] dark:border-[#262c36]">

@@ -23,6 +23,7 @@ import {
   Shield,
   Sun,
   Tag as TagIcon,
+  Upload,
   Users
 } from "lucide-react";
 import { AnalyticsCharts, type AdminAnalyticsData } from "@/components/admin/AnalyticsCharts";
@@ -102,14 +103,18 @@ export default function AdminPage() {
   const [newAd, setNewAd] = useState<CustomAdItem>({
     id: "",
     placement: "inArticle",
+    size: "standard",
     label: "Sponsored",
     title: "",
     description: "",
     cta: "Learn More",
     href: "",
     imageUrl: "",
+    backgroundImageUrl: "",
     isActive: true
   });
+  const [editingAdId, setEditingAdId] = useState<string | null>(null);
+  const [uploadingAdField, setUploadingAdField] = useState<"imageUrl" | "backgroundImageUrl" | null>(null);
 
   // Editor state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -210,31 +215,60 @@ export default function AdminPage() {
     }
   };
 
-  const handleAddCustomAd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newAd.title.trim() || !newAd.href.trim()) return;
-    const created: CustomAdItem = { ...newAd, id: `ad_${Date.now()}` };
-    const nextSettings: SiteSettings = {
-      ...settings,
-      ads: {
-        enabled: settings.ads?.enabled ?? false,
-        client: settings.ads?.client ?? "",
-        slots: settings.ads?.slots ?? { header: "", inArticle: "", sidebar: "", footer: "" },
-        customAds: [created, ...(settings.ads?.customAds || [])]
-      }
-    };
-    await saveSettings(nextSettings, "Custom ad added!");
+  const resetAdForm = () => {
+    setEditingAdId(null);
     setNewAd({
       id: "",
       placement: "inArticle",
+      size: "standard",
       label: "Sponsored",
       title: "",
       description: "",
       cta: "Learn More",
       href: "",
       imageUrl: "",
+      backgroundImageUrl: "",
       isActive: true
     });
+  };
+
+  const handleAdImageUpload = async (field: "imageUrl" | "backgroundImageUrl", file: File) => {
+    setUploadingAdField(field);
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("folder", "branding");
+    try {
+      const res = await apiFetch<{ asset: { secureUrl: string } }>("/admin/media/upload", {
+        method: "POST",
+        body: fd
+      });
+      setNewAd((prev) => ({ ...prev, [field]: res.data.asset.secureUrl }));
+      setToast("Image uploaded from your computer!");
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setUploadingAdField(null);
+    }
+  };
+
+  const handleAddCustomAd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAd.title.trim() || !newAd.href.trim()) return;
+    const existingAds = settings.ads?.customAds || [];
+    const nextCustomAds = editingAdId
+      ? existingAds.map((ad) => (ad.id === editingAdId ? { ...newAd, id: editingAdId } : ad))
+      : [{ ...newAd, id: `ad_${Date.now()}` }, ...existingAds];
+    const nextSettings: SiteSettings = {
+      ...settings,
+      ads: {
+        enabled: settings.ads?.enabled ?? false,
+        client: settings.ads?.client ?? "",
+        slots: settings.ads?.slots ?? { header: "", inArticle: "", sidebar: "", footer: "" },
+        customAds: nextCustomAds
+      }
+    };
+    await saveSettings(nextSettings, editingAdId ? "Custom ad updated!" : "Custom ad added!");
+    resetAdForm();
   };
 
   const openEditorForArticle = async (id: string) => {
@@ -740,7 +774,7 @@ export default function AdminPage() {
                 </div>
 
                 <form onSubmit={handleAddCustomAd} className="p-4 rounded-xl border border-[#e7e5e0] dark:border-[#262c36] bg-[#fcfbf8] dark:bg-[#0d1117] space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
                       <label className="block font-semibold mb-1">Placement</label>
                       <select
@@ -752,6 +786,18 @@ export default function AdminPage() {
                         <option value="inArticle">In-Article</option>
                         <option value="sidebar">Sidebar</option>
                         <option value="footer">Footer</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Ad Size</label>
+                      <select
+                        value={newAd.size || "standard"}
+                        onChange={(e) => setNewAd({ ...newAd, size: e.target.value as CustomAdItem["size"] })}
+                        className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                      >
+                        <option value="compact">Compact (Sidebar / Small)</option>
+                        <option value="standard">Standard Card</option>
+                        <option value="banner">Wide Banner</option>
                       </select>
                     </div>
                     <div>
@@ -795,29 +841,81 @@ export default function AdminPage() {
                       />
                     </div>
                   </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Description</label>
+                    <input
+                      value={newAd.description}
+                      onChange={(e) => setNewAd({ ...newAd, description: e.target.value })}
+                      placeholder="Short sponsor message..."
+                      className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold mb-1">Description</label>
-                      <input
-                        value={newAd.description}
-                        onChange={(e) => setNewAd({ ...newAd, description: e.target.value })}
-                        placeholder="Short sponsor message..."
-                        className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
-                      />
+                      <label className="block font-semibold mb-1">Thumbnail / Logo Image (optional)</label>
+                      <div className="flex gap-2">
+                        <input
+                          value={newAd.imageUrl || ""}
+                          onChange={(e) => setNewAd({ ...newAd, imageUrl: e.target.value })}
+                          placeholder="https://... or upload from device"
+                          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                        />
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] hover:border-teal-600 cursor-pointer shrink-0 font-semibold">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{uploadingAdField === "imageUrl" ? "..." : "Upload"}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) void handleAdImageUpload("imageUrl", file);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                     <div>
-                      <label className="block font-semibold mb-1">Thumbnail Image URL (optional)</label>
-                      <input
-                        value={newAd.imageUrl || ""}
-                        onChange={(e) => setNewAd({ ...newAd, imageUrl: e.target.value })}
-                        placeholder="https://..."
-                        className="w-full px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
-                      />
+                      <label className="block font-semibold mb-1">Background Image (optional)</label>
+                      <div className="flex gap-2">
+                        <input
+                          value={newAd.backgroundImageUrl || ""}
+                          onChange={(e) => setNewAd({ ...newAd, backgroundImageUrl: e.target.value })}
+                          placeholder="https://... or upload from device"
+                          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820]"
+                        />
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] hover:border-teal-600 cursor-pointer shrink-0 font-semibold">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{uploadingAdField === "backgroundImageUrl" ? "..." : "Upload"}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) void handleAdImageUpload("backgroundImageUrl", file);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                   </div>
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
-                    + Add Custom Ad
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                      {editingAdId ? "Save Changes" : "+ Add Custom Ad"}
+                    </button>
+                    {editingAdId && (
+                      <button
+                        type="button"
+                        onClick={resetAdForm}
+                        className="px-4 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] font-semibold cursor-pointer"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
                 </form>
 
                 <div className="divide-y divide-[#e7e5e0] dark:divide-[#262c36]">
@@ -825,11 +923,14 @@ export default function AdminPage() {
                     <p className="py-4 text-[#57534e] dark:text-[#8b949e]">No custom ads added yet.</p>
                   ) : (
                     (settings.ads?.customAds || []).map((ad) => (
-                      <div key={ad.id} className="py-3 flex items-center justify-between gap-4">
+                      <div key={ad.id} className="py-3 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-mono text-[10px] uppercase">
                               {ad.placement}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-stone-100 dark:bg-[#161b22] text-stone-600 dark:text-stone-300 font-mono text-[10px] uppercase">
+                              {ad.size || "standard"}
                             </span>
                             <strong className="text-sm">{ad.title}</strong>
                           </div>
@@ -837,6 +938,29 @@ export default function AdminPage() {
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           <button
+                            type="button"
+                            onClick={() => {
+                              setEditingAdId(ad.id);
+                              setNewAd({
+                                id: ad.id,
+                                placement: ad.placement,
+                                size: ad.size || "standard",
+                                label: ad.label || "Sponsored",
+                                title: ad.title,
+                                description: ad.description || "",
+                                cta: ad.cta || "Learn More",
+                                href: ad.href,
+                                imageUrl: ad.imageUrl || "",
+                                backgroundImageUrl: ad.backgroundImageUrl || "",
+                                isActive: ad.isActive
+                              });
+                            }}
+                            className="text-teal-700 dark:text-teal-400 font-semibold hover:underline cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => {
                               const nextAds = (settings.ads?.customAds || []).map((x) =>
                                 x.id === ad.id ? { ...x, isActive: !x.isActive } : x
@@ -850,6 +974,7 @@ export default function AdminPage() {
                             {ad.isActive ? "Active" : "Paused"}
                           </button>
                           <button
+                            type="button"
                             onClick={() => {
                               const nextAds = (settings.ads?.customAds || []).filter((x) => x.id !== ad.id);
                               void saveSettings({ ...settings, ads: { ...settings.ads!, customAds: nextAds } }, "Custom ad removed.");

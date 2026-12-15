@@ -103,12 +103,14 @@ export interface AnnouncementItem {
 export interface CustomAdItem {
   id: string;
   placement: "header" | "inArticle" | "sidebar" | "footer";
+  size?: "compact" | "standard" | "banner";
   label: string;
   title: string;
   description: string;
   cta: string;
   href: string;
   imageUrl?: string;
+  backgroundImageUrl?: string;
   isActive: boolean;
 }
 

@@ -70,57 +70,124 @@ export function AdSlot({
   if (!sponsor) return null;
 
   const isExternal = sponsor.href.startsWith("http");
-  const sponsorImageUrl = (sponsor as CustomAdItem).imageUrl;
+  const typedSponsor = sponsor as CustomAdItem;
+  const sponsorImageUrl = typedSponsor.imageUrl;
+  const sponsorBgUrl = typedSponsor.backgroundImageUrl;
+  const size = typedSponsor.size || (placement === "sidebar" ? "compact" : placement === "header" || placement === "footer" ? "banner" : "standard");
 
-  return (
-    <aside
-      aria-label="Sponsored message"
-      className={`my-8 rounded-2xl border border-[#e7e5e0] dark:border-[#262c36] bg-[#f3f1eb]/70 dark:bg-[#161b22] p-5 sm:p-6 ${className}`}
+  const sizeClasses =
+    size === "compact"
+      ? "my-4 p-4 rounded-xl"
+      : size === "banner"
+      ? "my-6 p-5 sm:px-7 sm:py-5 rounded-2xl"
+      : "my-8 p-5 sm:p-6 rounded-2xl";
+
+  const layoutClasses =
+    placement === "sidebar" || size === "compact"
+      ? "flex flex-col items-start gap-3"
+      : "flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+
+  const hasBg = Boolean(sponsorBgUrl);
+
+  const cardInner = (
+    <div
+      className={`relative overflow-hidden border transition-all duration-200 ${sizeClasses} ${
+        hasBg
+          ? "border-stone-800/40 dark:border-stone-700/60 text-white shadow-sm hover:shadow-md"
+          : "border-[#e7e5e0] dark:border-[#262c36] bg-[#f3f1eb]/75 dark:bg-[#161b22] hover:border-teal-600/50 dark:hover:border-teal-500/50 hover:shadow-sm"
+      }`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-4">
+      {hasBg && (
+        <>
+          <img
+            src={sponsorBgUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#0d1117]/90 via-[#0d1117]/75 to-[#0d1117]/55"
+          />
+        </>
+      )}
+
+      <div className={`relative z-10 ${layoutClasses}`}>
+        <div className="flex items-start gap-3.5 min-w-0">
           {sponsorImageUrl && (
             <img
               src={sponsorImageUrl}
               alt={sponsor.title}
               loading="lazy"
-              className="w-16 h-16 rounded-xl object-cover border border-[#e7e5e0] dark:border-[#262c36] shrink-0 hidden sm:block"
+              className={`${
+                size === "compact" ? "w-12 h-12" : "w-14 h-14 sm:w-16 sm:h-16"
+              } rounded-xl object-cover border ${
+                hasBg ? "border-white/20" : "border-[#e7e5e0] dark:border-[#262c36]"
+              } shrink-0`}
             />
           )}
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 font-semibold">
+          <div className="space-y-1 min-w-0">
+            <div
+              className={`inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider font-semibold ${
+                hasBg ? "text-teal-300" : "text-teal-700 dark:text-teal-400"
+              }`}
+            >
               <Megaphone className="w-3 h-3" />
               <span>{sponsor.label || "Sponsored"}</span>
             </div>
-            <h4 className="font-serif text-base sm:text-lg font-semibold text-[#141413] dark:text-[#f0f6fc]">
+            <h4
+              className={`font-serif font-semibold leading-snug ${
+                size === "compact" ? "text-base" : "text-base sm:text-lg"
+              } ${hasBg ? "text-white" : "text-[#141413] dark:text-[#f0f6fc]"}`}
+            >
               {sponsor.title}
             </h4>
-            <p className="text-xs text-[#57534e] dark:text-[#8b949e] leading-relaxed max-w-xl">
-              {sponsor.description}
-            </p>
+            {sponsor.description && (
+              <p
+                className={`text-xs leading-relaxed max-w-xl ${
+                  size === "compact" ? "line-clamp-3" : ""
+                } ${hasBg ? "text-stone-200" : "text-[#57534e] dark:text-[#8b949e]"}`}
+              >
+                {sponsor.description}
+              </p>
+            )}
           </div>
         </div>
 
-        {isExternal ? (
-          <a
-            href={sponsor.href}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition shrink-0"
-          >
-            <span>{sponsor.cta}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        ) : (
-          <Link
-            to={sponsor.href}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition shrink-0"
-          >
-            <span>{sponsor.cta}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        )}
+        <span
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition shrink-0 ${
+            hasBg
+              ? "bg-white text-[#141413] group-hover:bg-teal-50"
+              : "bg-teal-700 group-hover:bg-teal-800 text-white"
+          }`}
+        >
+          <span>{sponsor.cta || "Learn More"}</span>
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </span>
       </div>
+    </div>
+  );
+
+  return (
+    <aside aria-label="Sponsored message" className={className}>
+      {isExternal ? (
+        <a
+          href={sponsor.href}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className="block group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-2xl"
+        >
+          {cardInner}
+        </a>
+      ) : (
+        <Link
+          to={sponsor.href}
+          className="block group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-2xl"
+        >
+          {cardInner}
+        </Link>
+      )}
     </aside>
   );
 }

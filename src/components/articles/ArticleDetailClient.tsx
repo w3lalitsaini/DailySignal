@@ -115,7 +115,9 @@ export function ArticleDetailClient({
         />
       </div>
 
-      <article className={`${getContentWidthClass()} mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12`}>
+      <div className={`${focusMode ? getContentWidthClass() : "max-w-6xl"} mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12`}>
+        <div className={focusMode ? "" : "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 items-start"}>
+      <article className={`${focusMode ? "w-full" : getContentWidthClass()} min-w-0`}>
         {!focusMode && (
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#57534e] dark:text-[#8b949e] mb-6">
             <Link to="/" className="hover:text-[#141413] dark:hover:text-white">Home</Link>
@@ -416,7 +418,7 @@ export function ArticleDetailClient({
           </section>
         )}
 
-        <div className="my-12">
+        <div className="my-12 lg:hidden">
           <AdSlot placement="sidebar" />
           <NewsletterForm variant="card" />
         </div>
@@ -432,6 +434,15 @@ export function ArticleDetailClient({
           </section>
         )}
       </article>
+
+      {!focusMode && (
+        <aside aria-label="Article Sidebar" className="hidden lg:block sticky top-24 space-y-6">
+          <AdSlot placement="sidebar" className="!my-0" />
+          <NewsletterForm variant="card" />
+        </aside>
+      )}
+        </div>
+      </div>
     </>
   );
 }
