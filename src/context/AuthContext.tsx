@@ -23,9 +23,32 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const USER_STORAGE_KEY = "ds_user_profile";
+
+function getStoredUser(): UserProfile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as UserProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUserState] = useState<UserProfile | null>(() => getStoredUser());
   const [loading, setLoading] = useState(true);
+
+  const setUser = useCallback((u: UserProfile | null) => {
+    setUserState(u);
+    if (typeof window !== "undefined") {
+      if (u) {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
+      } else {
+        localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    }
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -39,19 +62,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!getAccessToken()) {
-        setUser(null);
+        // Only clear user if we have no refresh token either
+        if (!getRefreshToken()) {
+          setUser(null);
+        }
         return;
       }
 
       const res = await apiFetch<{ user: UserProfile }>("/auth/me");
       setUser(res.data.user);
-    } catch {
-      setAccessToken(null, null);
-      setUser(null);
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (status === 401 || status === 403) {
+        setAccessToken(null, null);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setUser]);
 
   useEffect(() => {
     void refreshUser();

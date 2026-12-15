@@ -96,7 +96,9 @@ export async function tryRefreshAccessToken(): Promise<string | null> {
         body: JSON.stringify(rt ? { refreshToken: rt } : {})
       });
       if (!res.ok) {
-        setAccessToken(null, null);
+        if (res.status === 401 || res.status === 403) {
+          setAccessToken(null, null);
+        }
         return null;
       }
       const json = (await res.json()) as {
