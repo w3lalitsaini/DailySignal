@@ -3,7 +3,7 @@ import { getStoredConsent } from "./storage";
 
 let isInitialized = false;
 let lastTrackedPath: string | null = null;
-const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || "";
 
 declare global {
   interface Window {

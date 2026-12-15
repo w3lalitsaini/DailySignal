@@ -5,11 +5,11 @@ import { siteConfig } from "@/data/siteConfig";
 import type { AnnouncementItem, ArticleItem, AuthorSummary, CategoryItem, SiteSettings } from "@/types/editorial";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
 function resolveSiteUrl(): string {
-  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
-  if (!raw) return "https://dailysignal.dev";
+  const raw = (import.meta.env.VITE_SITE_URL || "").trim();
+  if (!raw) return typeof window !== "undefined" ? window.location.origin : "https://dailysignal.dev";
   const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
     return new URL(withProtocol).origin;
@@ -28,13 +28,12 @@ function getCsrfTokenFromCookie(): string {
 
 export async function apiFetch<T>(
   path: string,
-  options: RequestInit & { revalidate?: number } = {}
+  options: RequestInit = {}
 ): Promise<{ success: boolean; data: T; message?: string; meta?: { page: number; limit: number; total: number; totalPages: number } }> {
-  const { revalidate, headers, ...rest } = options;
+  const { headers, ...rest } = options;
   const method = (rest.method || "GET").toUpperCase();
   const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
   const csrfToken = isMutation ? getCsrfTokenFromCookie() : "";
-
   const isFormData = typeof FormData !== "undefined" && rest.body instanceof FormData;
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
@@ -44,8 +43,7 @@ export async function apiFetch<T>(
       ...(!isFormData ? { "Content-Type": "application/json" } : {}),
       ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       ...headers
-    },
-    ...(revalidate !== undefined ? { next: { revalidate } } : {})
+    }
   });
 
   const json = await res.json().catch(() => ({
@@ -56,10 +54,7 @@ export async function apiFetch<T>(
   if (!res.ok || !json.success) {
     const details = json?.error?.details as Record<string, string[] | undefined> | undefined;
     const firstDetail = details
-      ? Object.values(details)
-          .flat()
-          .filter(Boolean)
-          .join(" ")
+      ? Object.values(details).flat().filter(Boolean).join(" ")
       : "";
     const errMsg = firstDetail || json?.error?.message || json?.message || `HTTP ${res.status}`;
     const err = new Error(errMsg) as Error & { code?: string; status?: number; details?: unknown };
@@ -72,7 +67,6 @@ export async function apiFetch<T>(
   return json;
 }
 
-// --- Legacy fallback mapper (used ONLY when backend is unreachable during offline static build) ---
 function mapLegacyArticle(a: (typeof legacyArticles)[number]): ArticleItem {
   const authorObj = (legacyAuthors as unknown as Record<string, Omit<AuthorSummary, "slug">>)[a.authorId];
   return {
@@ -115,7 +109,7 @@ export async function fetchHomeData(): Promise<{
       categories: CategoryItem[];
       announcement: AnnouncementItem | null;
       settings: SiteSettings | null;
-    }>("/public/home", { revalidate: 60 });
+    }>("/public/home");
     return res.data;
   } catch {
     const mapped = legacyArticles.map(mapLegacyArticle);
@@ -150,9 +144,7 @@ export async function fetchPublicArticles(params: {
   if (params.q) sp.set("q", params.q);
 
   try {
-    const res = await apiFetch<{ articles: ArticleItem[] }>(`/public/articles?${sp.toString()}`, {
-      revalidate: 60
-    });
+    const res = await apiFetch<{ articles: ArticleItem[] }>(`/public/articles?${sp.toString()}`);
     return {
       articles: res.data.articles,
       total: res.meta?.total ?? res.data.articles.length,
@@ -206,7 +198,7 @@ export async function fetchArticleBySlug(slug: string): Promise<{
       related?: ArticleItem[];
       adjacent?: { prev: ArticleItem | null; next: ArticleItem | null };
       redirectTo?: string;
-    }>(`/public/articles/${encodeURIComponent(slug)}`, { revalidate: 60 });
+    }>(`/public/articles/${encodeURIComponent(slug)}`);
     return res.data;
   } catch {
     const idx = legacyArticles.findIndex((a) => a.slug === slug);
@@ -229,7 +221,7 @@ export async function fetchArticleBySlug(slug: string): Promise<{
 
 export async function fetchCategories(): Promise<CategoryItem[]> {
   try {
-    const res = await apiFetch<{ categories: CategoryItem[] }>("/public/categories", { revalidate: 120 });
+    const res = await apiFetch<{ categories: CategoryItem[] }>("/public/categories");
     return res.data.categories;
   } catch {
     return legacyCategories as CategoryItem[];
@@ -238,7 +230,7 @@ export async function fetchCategories(): Promise<CategoryItem[]> {
 
 export async function fetchTrendingArticles(): Promise<ArticleItem[]> {
   try {
-    const res = await apiFetch<{ articles: ArticleItem[] }>("/public/trending", { revalidate: 60 });
+    const res = await apiFetch<{ articles: ArticleItem[] }>("/public/trending");
     return res.data.articles;
   } catch {
     return legacyArticles.filter((a) => a.trending).map(mapLegacyArticle);

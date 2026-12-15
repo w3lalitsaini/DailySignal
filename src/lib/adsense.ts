@@ -4,7 +4,7 @@ let adsInitialized = false;
 
 export function initAdSense(clientId?: string): void {
   if (typeof window === "undefined" || adsInitialized) return;
-  const resolvedClient = clientId || process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "";
+  const resolvedClient = clientId || import.meta.env.VITE_ADSENSE_CLIENT_ID || "";
   if (!resolvedClient) return;
 
   const consent = getStoredConsent();

@@ -100,6 +100,28 @@ export interface AnnouncementItem {
   isActive: boolean;
 }
 
+export interface CustomAdItem {
+  id: string;
+  placement: "header" | "inArticle" | "sidebar" | "footer";
+  label: string;
+  title: string;
+  description: string;
+  cta: string;
+  href: string;
+  imageUrl?: string;
+  isActive: boolean;
+}
+
+export interface CreatorProfileSettings {
+  name: string;
+  role: string;
+  bio: string;
+  portfolioUrl: string;
+  ctaLabel: string;
+  badge: string;
+  availableForWork: boolean;
+}
+
 export interface SiteSettings {
   siteName: string;
   tagline: string;
@@ -115,7 +137,9 @@ export interface SiteSettings {
       sidebar: string;
       footer: string;
     };
+    customAds?: CustomAdItem[];
   };
+  creatorProfile?: CreatorProfileSettings;
   analytics?: {
     gaMeasurementId: string;
   };

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { AlertCircle, ArrowRight, Check, Mail, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -55,18 +53,18 @@ export function NewsletterForm({
 
   if (status === "success") {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
-        <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center mb-3">
+      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/40 p-6 text-center">
+        <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 mx-auto flex items-center justify-center mb-3">
           <Check className="w-5 h-5" />
         </div>
-        <h4 className="font-serif font-bold text-stone-900 text-base mb-1">Check Your Inbox</h4>
-        <p className="text-xs text-stone-600 mb-3 max-w-sm mx-auto">{message}</p>
+        <h4 className="font-serif font-bold text-[#141413] dark:text-[#f0f6fc] text-base mb-1">Check Your Inbox</h4>
+        <p className="text-xs text-[#57534e] dark:text-[#8b949e] mb-3 max-w-sm mx-auto">{message}</p>
         <button
           onClick={() => {
             setEmail("");
             setStatus("idle");
           }}
-          className="text-xs underline text-stone-500 hover:text-stone-800 cursor-pointer"
+          className="text-xs underline text-[#57534e] hover:text-[#141413] dark:hover:text-white cursor-pointer"
         >
           Subscribe another address
         </button>
@@ -74,63 +72,18 @@ export function NewsletterForm({
     );
   }
 
-  if (variant === "compact") {
-    return (
-      <div>
-        <form onSubmit={handleSubmit} className="space-y-2">
-          <input
-            type="text"
-            name="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="hidden"
-          />
-          <div className="relative">
-            <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (status === "error") setStatus("idle");
-              }}
-              placeholder="Your professional email..."
-              className="w-full pl-10 pr-24 py-2.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-400"
-            />
-            <button
-              type="submit"
-              disabled={status === "loading"}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md bg-stone-900 text-white text-xs font-medium hover:bg-stone-800 transition cursor-pointer"
-            >
-              Join
-            </button>
-          </div>
-          {status === "error" && (
-            <p className="text-[11px] text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" /> {message}
-            </p>
-          )}
-        </form>
-        <p className="text-[10px] text-stone-400 mt-2">Double opt-in. Unsubscribe at any time.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-8 md:p-10 shadow-xs">
+    <div className="relative overflow-hidden rounded-2xl border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] p-8 md:p-10 shadow-xs">
       <div className="max-w-2xl mx-auto text-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 mb-4">
+          <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
           <span>Curated Sunday Digest</span>
         </div>
 
-        <h3 className="text-2xl md:text-3xl font-serif font-medium text-stone-900 tracking-tight mb-3">
+        <h3 className="text-2xl md:text-3xl font-serif font-medium text-[#141413] dark:text-[#f0f6fc] tracking-tight mb-3">
           {title}
         </h3>
-        <p className="text-sm text-stone-600 leading-relaxed mb-6 max-w-xl mx-auto">{description}</p>
+        <p className="text-sm text-[#57534e] dark:text-[#8b949e] leading-relaxed mb-6 max-w-xl mx-auto">{description}</p>
 
         <form onSubmit={handleSubmit} className="max-w-md mx-auto space-y-3">
           <input
@@ -155,25 +108,25 @@ export function NewsletterForm({
                 }}
                 placeholder="developer@company.com"
                 aria-label="Email address"
-                className="w-full pl-10 pr-4 py-3 text-sm rounded-lg border border-stone-200 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400"
+                className="w-full pl-10 pr-4 py-3 text-sm rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117] text-[#141413] dark:text-[#f0f6fc] placeholder-stone-400"
               />
             </div>
             <button
               type="submit"
               disabled={status === "loading"}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium rounded-lg bg-stone-900 text-white hover:bg-stone-800 transition cursor-pointer shadow-sm shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium rounded-lg bg-teal-700 hover:bg-teal-800 text-white transition cursor-pointer shadow-sm shrink-0"
             >
               <span>{status === "loading" ? "Subscribing..." : "Subscribe Free"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
           {status === "error" && (
-            <p className="text-xs text-red-600 flex items-center justify-center gap-1">
+            <p className="text-xs text-red-600 dark:text-red-400 flex items-center justify-center gap-1">
               <AlertCircle className="w-3.5 h-3.5" /> {message}
             </p>
           )}
-          <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-stone-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-[#57534e] dark:text-[#8b949e]">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
             <span>Double opt-in confirmation. Privacy guaranteed.</span>
           </div>
         </form>

@@ -1,23 +1,36 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-reading: "Lora", Georgia, Cambria, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-reading: "Source Serif 4", Georgia, Cambria, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
 @layer base {
   :root {
-    --bg-primary: #fafaf9;
-    --bg-secondary: #f4f4f5;
+    --bg-primary: #fcfbf8;
+    --bg-secondary: #f3f1eb;
     --bg-card: #ffffff;
-    --text-primary: #111827;
+    --text-primary: #141413;
     --text-secondary: #374151;
-    --text-muted: #6b7280;
-    --border-subtle: #e5e7eb;
-    --accent: #c2410c; /* Editorial terracotta */
-    --accent-light: #fff7ed;
+    --text-muted: #57534e;
+    --border-subtle: #e7e5e0;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+  }
+
+  html.dark {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #131820;
+    --text-primary: #f0f6fc;
+    --text-secondary: #c9d1d9;
+    --text-muted: #8b949e;
+    --border-subtle: #262c36;
+    --accent: #2dd4bf;
+    --accent-soft: #0f2926;
   }
 
   body {
@@ -25,49 +38,57 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, h4, .font-serif-editorial {
     font-family: var(--font-serif);
-    letter-spacing: -0.018em;
+    letter-spacing: -0.02em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-/* Custom font utility classes */
 .font-serif {
-  font-family: "Newsreader", Georgia, Cambria, serif;
+  font-family: "Fraunces", Georgia, Cambria, serif;
 }
 
 .font-reading {
-  font-family: "Lora", Georgia, Cambria, serif;
+  font-family: "Source Serif 4", Georgia, Cambria, serif;
 }
 
 .font-sans {
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-mono {
   font-family: "JetBrains Mono", monospace;
 }
 
-/* Editorial selection */
 ::selection {
-  background: rgba(194, 65, 12, 0.18);
-  color: #111827;
+  background: rgba(15, 118, 110, 0.2);
+  color: inherit;
 }
 
-/* Article typography reader styling */
+/* High-readability long-form editorial prose */
 .article-prose {
-  font-family: "Lora", Georgia, Cambria, serif;
-  font-size: 1.125rem; /* 18px */
+  font-family: "Source Serif 4", Georgia, Cambria, serif;
+  font-size: 1.125rem;
   line-height: 1.85;
-  color: #1f2937; /* high-contrast dark text */
+  color: var(--text-secondary);
 }
 
 @media (min-width: 640px) {
   .article-prose {
-    font-size: 1.1875rem; /* 19px */
-    line-height: 1.88;
+    font-size: 1.2rem;
+    line-height: 1.9;
   }
 }
 
@@ -75,7 +96,6 @@
   margin-bottom: 1.5rem;
 }
 
-/* Smooth reading line clamp */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -88,11 +108,4 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* Table of contents active link marker */
-.toc-link.active {
-  font-weight: 600;
-  color: #c2410c;
-  border-left-color: #c2410c;
 }

@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 
-vi.mock("next/link", () => ({
-  default: ({ children, href }: { children: React.ReactNode; href: string }) =>
-    React.createElement("a", { href }, children)
+vi.mock("react-router-dom", () => ({
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) =>
+    React.createElement("a", { href: to }, children)
 }));
 
 vi.mock("@/context/BookmarkContext", () => ({
@@ -18,7 +18,7 @@ vi.mock("@/context/BookmarkContext", () => ({
   })
 }));
 
-describe("DailySignal Frontend Components", () => {
+describe("DailySignal Vite Frontend Components", () => {
   it("renders ArticleCard with title, excerpt, and reading time", () => {
     render(
       <ArticleCard

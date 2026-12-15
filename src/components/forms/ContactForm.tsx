@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { AlertCircle, CheckCircle2, RefreshCw, Send, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -52,12 +50,12 @@ export function ContactForm() {
 
   if (status === "submitted") {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-8 text-center">
-        <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center mb-4">
+      <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 p-8 text-center">
+        <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 mx-auto flex items-center justify-center mb-4">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h3 className="font-serif text-2xl font-bold text-stone-900 mb-2">Message Delivered</h3>
-        <p className="text-sm text-stone-600 max-w-md mx-auto mb-5 leading-relaxed">
+        <h3 className="font-serif text-2xl font-bold text-[#141413] dark:text-[#f0f6fc] mb-2">Message Delivered</h3>
+        <p className="text-sm text-[#57534e] dark:text-[#8b949e] max-w-md mx-auto mb-5 leading-relaxed">
           Thank you, <strong>{formData.name}</strong>. Your dispatch regarding &ldquo;<em>{formData.subject}</em>&rdquo; has been logged in the DailySignal newsroom inbox.
         </p>
         <button
@@ -65,7 +63,7 @@ export function ContactForm() {
             setFormData({ name: "", email: "", subject: "Editorial Pitch / Story Tip", message: "", website: "" });
             setStatus("idle");
           }}
-          className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-stone-900 text-white hover:bg-stone-800 transition cursor-pointer"
+          className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition cursor-pointer"
         >
           Send Another Dispatch
         </button>
@@ -75,18 +73,18 @@ export function ContactForm() {
 
   return (
     <div>
-      <div className="mb-5 p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs text-stone-600">
+      <div className="mb-5 p-3.5 rounded-xl bg-[#f3f1eb] dark:bg-[#161b22] border border-[#e7e5e0] dark:border-[#262c36] flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span className="font-semibold text-stone-900">Direct DailySignal Newsroom Desk</span>
+          <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <span className="font-semibold text-[#141413] dark:text-[#f0f6fc]">Direct DailySignal Newsroom Desk</span>
         </div>
-        <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-semibold">
+        <span className="text-[10px] font-mono text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800 font-semibold">
           ENCRYPTED INBOX
         </span>
       </div>
 
       {status === "error" && (
-        <div className="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-3">
+        <div className="mb-5 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-900 dark:text-red-300 flex items-start gap-3">
           <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
           <div>
             <strong className="block font-semibold mb-0.5">Delivery Issue:</strong>
@@ -109,7 +107,7 @@ export function ContactForm() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1.5">
+            <label className="block text-xs font-medium mb-1.5">
               Your Name <span className="text-red-500">*</span>
             </label>
             <input
@@ -118,15 +116,13 @@ export function ContactForm() {
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. Vikramaditya Roy"
-              className={`w-full px-3.5 py-2.5 text-sm rounded-lg border ${
-                errors.name ? "border-red-400" : "border-stone-200"
-              } bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-400`}
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]"
             />
             {errors.name && <p className="text-[11px] text-red-600 mt-1">{errors.name}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1.5">
+            <label className="block text-xs font-medium mb-1.5">
               Email Address <span className="text-red-500">*</span>
             </label>
             <input
@@ -135,32 +131,30 @@ export function ContactForm() {
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               placeholder="name@domain.com"
-              className={`w-full px-3.5 py-2.5 text-sm rounded-lg border ${
-                errors.email ? "border-red-400" : "border-stone-200"
-              } bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-400`}
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]"
             />
             {errors.email && <p className="text-[11px] text-red-600 mt-1">{errors.email}</p>}
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-stone-700 mb-1.5">Subject</label>
+          <label className="block text-xs font-medium mb-1.5">Subject</label>
           <select
             value={formData.subject}
             onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-400"
+            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]"
           >
             <option value="Editorial Pitch / Story Tip">Editorial Pitch / Story Tip</option>
             <option value="Correction / Errata Report">Correction / Errata Report</option>
-            <option value="Syndication & Licensing Inquiry">Syndication & Licensing Inquiry</option>
-            <option value="Advertising & Sponsorship">Advertising & Sponsorship</option>
+            <option value="Syndication & Licensing Inquiry">Syndication &amp; Licensing Inquiry</option>
+            <option value="Advertising & Sponsorship">Advertising &amp; Sponsorship</option>
             <option value="General Feedback">General Feedback</option>
           </select>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-stone-700 mb-1.5">
-            Message Details & Context <span className="text-red-500">*</span>
+          <label className="block text-xs font-medium mb-1.5">
+            Message Details &amp; Context <span className="text-red-500">*</span>
           </label>
           <textarea
             required
@@ -168,9 +162,7 @@ export function ContactForm() {
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
             placeholder="Detail your story pitch, technical findings, or inquiry..."
-            className={`w-full px-3.5 py-2.5 text-sm rounded-lg border ${
-              errors.message ? "border-red-400" : "border-stone-200"
-            } bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-400`}
+            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]"
           />
           {errors.message && <p className="text-[11px] text-red-600 mt-1">{errors.message}</p>}
         </div>
@@ -178,7 +170,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-stone-900 text-white hover:bg-stone-800 transition disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-teal-700 hover:bg-teal-800 text-white transition disabled:opacity-60 cursor-pointer"
         >
           {status === "submitting" ? (
             <>
