@@ -53,6 +53,9 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingInlineIdx, setUploadingInlineIdx] = useState<number | null>(null);
+  const [savingStatus, setSavingStatus] = useState<string | null>(null);
 
   const handleGeminiArticle = async () => {
     if (!aiTopic.trim()) return;
@@ -128,7 +131,17 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
     });
   };
 
+  const handleSaveWithState = async (status: string) => {
+    setSavingStatus(status);
+    try {
+      await props.onSave(status);
+    } finally {
+      setSavingStatus(null);
+    }
+  };
+
   const handleHeroImageUpload = async (file: File) => {
+    setUploadingHero(true);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", "articles");
@@ -141,10 +154,13 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
       props.notify("Hero image uploaded from your computer.");
     } catch (err) {
       props.notify(err instanceof Error ? err.message : "Hero image upload failed.");
+    } finally {
+      setUploadingHero(false);
     }
   };
 
   const handleInlineImageUpload = async (idx: number, file: File) => {
+    setUploadingInlineIdx(idx);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", "articles");
@@ -159,6 +175,8 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
       props.notify("Inline image uploaded to Cloudinary.");
     } catch (err) {
       props.notify(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setUploadingInlineIdx(null);
     }
   };
 
@@ -184,25 +202,28 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
           </button>
           <button
             type="button"
-            onClick={() => void props.onSave("draft")}
-            className="px-3.5 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-semibold cursor-pointer"
+            disabled={Boolean(savingStatus)}
+            onClick={() => void handleSaveWithState("draft")}
+            className="px-3.5 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
-            Save Draft
+            {savingStatus === "draft" ? "Saving..." : "Save Draft"}
           </button>
           <button
             type="button"
-            onClick={() => void props.onSave("in_review")}
-            className="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer"
+            disabled={Boolean(savingStatus)}
+            onClick={() => void handleSaveWithState("in_review")}
+            className="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
-            Submit for Review
+            {savingStatus === "in_review" ? "Submitting..." : "Submit for Review"}
           </button>
           {["super_admin", "admin", "editor"].includes(props.userRole) && (
             <button
               type="button"
-              onClick={() => void props.onSave("published")}
-              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+              disabled={Boolean(savingStatus)}
+              onClick={() => void handleSaveWithState("published")}
+              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
             >
-              Publish Now
+              {savingStatus === "published" ? "Publishing..." : "Publish Now"}
             </button>
           )}
         </div>
@@ -309,12 +330,13 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
               <label className="block font-semibold mb-1">Hero Image URL *</label>
               <div className="flex gap-2">
                 <input value={props.heroImage} onChange={(e) => props.setHeroImage(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#0d1117]" />
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] hover:border-teal-600 cursor-pointer shrink-0 font-semibold">
+                <label className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e7e5e0] dark:border-[#262c36] hover:border-teal-600 cursor-pointer shrink-0 font-semibold ${uploadingHero ? "opacity-60 pointer-events-none" : ""}`}>
                   <ImagePlus className="w-3.5 h-3.5" />
-                  <span>Upload</span>
+                  <span>{uploadingHero ? "Uploading..." : "Upload"}</span>
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={uploadingHero}
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
@@ -462,11 +484,12 @@ export function RichArticleEditor(props: RichArticleEditorProps) {
                         placeholder="Inline image URL (or upload / generate)"
                         className="flex-1 px-2.5 py-1.5 rounded border border-[#e7e5e0] dark:border-[#262c36] bg-transparent"
                       />
-                      <label className="px-2.5 py-1.5 rounded bg-teal-700 text-white cursor-pointer">
-                        Upload
+                      <label className={`px-2.5 py-1.5 rounded bg-teal-700 text-white cursor-pointer ${uploadingInlineIdx === idx ? "opacity-60 pointer-events-none" : ""}`}>
+                        {uploadingInlineIdx === idx ? "Uploading..." : "Upload"}
                         <input
                           type="file"
                           accept="image/*"
+                          disabled={uploadingInlineIdx === idx}
                           onChange={(e) => e.target.files?.[0] && void handleInlineImageUpload(idx, e.target.files[0])}
                           className="hidden"
                         />

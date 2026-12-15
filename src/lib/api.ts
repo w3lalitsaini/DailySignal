@@ -30,12 +30,13 @@ const TOKEN_STORAGE_KEY = "ds_access_token";
 const REFRESH_STORAGE_KEY = "ds_refresh_token";
 let inMemoryAccessToken: string | null = null;
 let inMemoryRefreshToken: string | null = null;
+let inMemoryCsrfToken: string | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 
 export function getAccessToken(): string | null {
   if (inMemoryAccessToken) return inMemoryAccessToken;
   if (typeof window !== "undefined") {
-    const stored = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    const stored = localStorage.getItem(TOKEN_STORAGE_KEY);
     if (stored) {
       inMemoryAccessToken = stored;
       return stored;
@@ -47,7 +48,7 @@ export function getAccessToken(): string | null {
 export function getRefreshToken(): string | null {
   if (inMemoryRefreshToken) return inMemoryRefreshToken;
   if (typeof window !== "undefined") {
-    const stored = sessionStorage.getItem(REFRESH_STORAGE_KEY);
+    const stored = localStorage.getItem(REFRESH_STORAGE_KEY);
     if (stored) {
       inMemoryRefreshToken = stored;
       return stored;
@@ -61,31 +62,36 @@ export function setAccessToken(token: string | null, refreshToken?: string | nul
   if (refreshToken !== undefined) inMemoryRefreshToken = refreshToken;
   if (typeof window !== "undefined") {
     if (token) {
-      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
     } else {
-      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
     }
     if (refreshToken !== undefined) {
       if (refreshToken) {
-        sessionStorage.setItem(REFRESH_STORAGE_KEY, refreshToken);
+        localStorage.setItem(REFRESH_STORAGE_KEY, refreshToken);
       } else {
-        sessionStorage.removeItem(REFRESH_STORAGE_KEY);
+        localStorage.removeItem(REFRESH_STORAGE_KEY);
       }
     }
   }
 }
 
-async function tryRefreshAccessToken(): Promise<string | null> {
+export function setCsrfToken(token: string | null): void {
+  inMemoryCsrfToken = token;
+}
+
+export async function tryRefreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
       const rt = getRefreshToken();
+      const csrf = inMemoryCsrfToken || getCsrfTokenFromCookie();
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(getCsrfTokenFromCookie() ? { "X-CSRF-Token": getCsrfTokenFromCookie() } : {})
+          ...(csrf ? { "X-CSRF-Token": csrf } : {})
         },
         body: JSON.stringify(rt ? { refreshToken: rt } : {})
       });
@@ -118,7 +124,7 @@ export async function apiFetch<T>(
   const { headers, _retried, ...rest } = options;
   const method = (rest.method || "GET").toUpperCase();
   const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
-  const csrfToken = isMutation ? getCsrfTokenFromCookie() : "";
+  const csrfToken = isMutation ? inMemoryCsrfToken || getCsrfTokenFromCookie() : "";
   const accessToken = getAccessToken();
   const isFormData = typeof FormData !== "undefined" && rest.body instanceof FormData;
 

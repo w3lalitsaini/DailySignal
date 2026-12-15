@@ -115,6 +115,8 @@ export default function AdminPage() {
   });
   const [editingAdId, setEditingAdId] = useState<string | null>(null);
   const [uploadingAdField, setUploadingAdField] = useState<"imageUrl" | "backgroundImageUrl" | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
 
   // Editor state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -202,6 +204,7 @@ export default function AdminPage() {
   }, [tab, isEditorialStaff, loadArticles]);
 
   const saveSettings = async (nextSettings: SiteSettings, msg = "Settings saved.") => {
+    setSavingSettings(true);
     try {
       const res = await apiFetch<{ settings: SiteSettings }>("/admin/settings", {
         method: "PUT",
@@ -212,6 +215,8 @@ export default function AdminPage() {
       notify(msg);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to save settings.");
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -349,6 +354,7 @@ export default function AdminPage() {
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingMedia(true);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", "articles");
@@ -361,6 +367,9 @@ export default function AdminPage() {
       notify("Image uploaded to Cloudinary.");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploadingMedia(false);
+      e.target.value = "";
     }
   };
 
@@ -903,8 +912,12 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
-                      {editingAdId ? "Save Changes" : "+ Add Custom Ad"}
+                    <button
+                      type="submit"
+                      disabled={savingSettings || uploadingAdField !== null}
+                      className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {savingSettings ? "Saving..." : editingAdId ? "Save Changes" : "+ Add Custom Ad"}
                     </button>
                     {editingAdId && (
                       <button
@@ -996,9 +1009,9 @@ export default function AdminPage() {
             <div className="rounded-2xl border border-[#e7e5e0] dark:border-[#262c36] bg-white dark:bg-[#131820] p-6">
               <div className="flex items-center justify-between mb-6">
                 <h1 className="font-serif text-2xl font-semibold">Media Library (Cloudinary)</h1>
-                <label className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold cursor-pointer">
-                  Upload Image
-                  <input type="file" accept="image/*" onChange={handleMediaUpload} className="hidden" />
+                <label className={`px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold cursor-pointer ${uploadingMedia ? "opacity-60 pointer-events-none" : ""}`}>
+                  {uploadingMedia ? "Uploading..." : "Upload Image"}
+                  <input type="file" accept="image/*" disabled={uploadingMedia} onChange={handleMediaUpload} className="hidden" />
                 </label>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">

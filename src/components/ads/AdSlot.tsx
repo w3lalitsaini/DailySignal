@@ -11,6 +11,7 @@ export function AdSlot({
   clientId,
   format = "auto",
   placement = "inArticle",
+  slotIndex = 0,
   customAd,
   className = ""
 }: {
@@ -18,6 +19,7 @@ export function AdSlot({
   clientId?: string;
   format?: string;
   placement?: "header" | "inArticle" | "sidebar" | "footer";
+  slotIndex?: number;
   customAd?: CustomAdItem | null;
   className?: string;
 }) {
@@ -63,7 +65,10 @@ export function AdSlot({
   }
 
   // Backend-managed active Custom Sponsor Ad for this placement (or static fallback)
-  const dbCustom = settings?.ads?.customAds?.find((a) => a.isActive && a.placement === placement);
+  const matchingDb = (settings?.ads?.customAds || []).filter(
+    (a) => a.isActive && a.placement === placement
+  );
+  const dbCustom = matchingDb[slotIndex] || matchingDb[0];
   const staticFallback = siteConfig.ads.customSponsors?.find((s) => s.placement === placement);
   const sponsor = customAd || dbCustom || staticFallback || null;
 

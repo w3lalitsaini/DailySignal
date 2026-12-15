@@ -1,7 +1,14 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiFetch, getAccessToken, setAccessToken } from "@/lib/api";
+import {
+  apiFetch,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+  setCsrfToken,
+  tryRefreshAccessToken
+} from "@/lib/api";
 import type { UserProfile } from "@/types/editorial";
 
 interface AuthContextValue {
@@ -22,15 +29,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      await apiFetch("/auth/csrf").catch(() => null);
-      if (!getAccessToken()) {
-        // Attempt cookie-based session if present, otherwise skip noisy 401 on public visitors
-        const res = await apiFetch<{ user: UserProfile }>("/auth/me");
-        setUser(res.data.user);
-      } else {
-        const res = await apiFetch<{ user: UserProfile }>("/auth/me");
-        setUser(res.data.user);
+      const csrfRes = await apiFetch<{ csrfToken?: string }>("/auth/csrf").catch(() => null);
+      if (csrfRes?.data?.csrfToken) {
+        setCsrfToken(csrfRes.data.csrfToken);
       }
+
+      if (!getAccessToken() && getRefreshToken()) {
+        await tryRefreshAccessToken();
+      }
+
+      if (!getAccessToken()) {
+        setUser(null);
+        return;
+      }
+
+      const res = await apiFetch<{ user: UserProfile }>("/auth/me");
+      setUser(res.data.user);
     } catch {
       setAccessToken(null, null);
       setUser(null);
@@ -45,7 +59,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      await apiFetch("/auth/logout", { method: "POST" });
+      const rt = getRefreshToken();
+      await apiFetch("/auth/logout", {
+        method: "POST",
+        body: JSON.stringify(rt ? { refreshToken: rt } : {})
+      });
     } finally {
       setAccessToken(null, null);
       setUser(null);

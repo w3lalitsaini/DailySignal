@@ -339,9 +339,13 @@ export function ArticleDetailClient({
                 )}
               </section>
 
-              {sIdx === 1 && !focusMode && <AdSlot placement="inArticle" />}
+              {sIdx === 1 && !focusMode && <AdSlot placement="inArticle" slotIndex={0} />}
+              {sections.length > 3 && sIdx === Math.max(2, Math.floor(sections.length / 2)) && !focusMode && (
+                <AdSlot placement="inArticle" slotIndex={1} />
+              )}
             </React.Fragment>
           ))}
+          {sections.length <= 3 && !focusMode && <AdSlot placement="inArticle" slotIndex={1} />}
         </div>
 
         {article.tagNames && article.tagNames.length > 0 && (

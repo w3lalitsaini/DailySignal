@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, KeyRound, LogIn, RefreshCw, UserPlus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { apiFetch, setAccessToken } from "@/lib/api";
+import { apiFetch, setAccessToken, setCsrfToken } from "@/lib/api";
 import { updateSEO } from "@/lib/seo";
 import type { UserProfile } from "@/types/editorial";
 
@@ -24,7 +24,8 @@ export function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      await apiFetch("/auth/csrf").catch(() => null);
+      const csrfRes = await apiFetch<{ csrfToken?: string }>("/auth/csrf").catch(() => null);
+      if (csrfRes?.data?.csrfToken) setCsrfToken(csrfRes.data.csrfToken);
       const res = await apiFetch<{ user: UserProfile; accessToken?: string; refreshToken?: string }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password })
